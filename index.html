@@ -1,5 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
+ <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -25,20 +24,22 @@
       color: white;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;   /* anchor content to the top */
+      justify-content: flex-start;
       align-items: center;
       text-align: center;
-      padding: 2% 7% 6%;           /* 64px fixed gap from the top */
+      padding: 2% 7% 6%;
       overflow-y: auto;
       overflow-x: hidden;
     }
     h1 {
-      font-size: clamp(2rem, 9vw, 3.4rem);
+      font-size: 4rem;            /* fallback, JS overrides */
       text-transform: uppercase;
       width: 100%;
       line-height: 1.08;
       margin: 0 0 0.4rem;
-      overflow-wrap: anywhere;
+      white-space: nowrap;       /* never wrap to a second line */
+      overflow: visible;
+      /* font-size is set inline by JS to fit the container */
     }
     .meaning {
       font-size: 1.35rem;
@@ -85,6 +86,19 @@
       const FIVE_MINUTES = 5 * 60 * 1000;
       let currentIndex = -1;
 
+      function fitWordToLine() {
+        const h1 = document.getElementById('dailyWord');
+        h1.style.fontSize = '4rem'; // reset to a large size first
+        const parent = h1.parentElement;
+        const maxWidth = parent.clientWidth * 0.86; // leave a little padding
+        // measure the natural width at the current font size
+        const textWidth = h1.scrollWidth;
+        if (textWidth > maxWidth) {
+          const newSize = (maxWidth / textWidth) * parseFloat(getComputedStyle(h1).fontSize);
+          h1.style.fontSize = Math.max(1.2, newSize) + 'px';
+        }
+      }
+
       function showWord(index) {
         const w = words[index];
         document.getElementById('dailyWord').textContent = w[0];
@@ -92,10 +106,10 @@
         document.getElementById('dailyCategory').textContent = w[2];
         document.getElementById('dailyFi').textContent = w[3];
         document.getElementById('dailyEn').textContent = w[4];
+        fitWordToLine();
       }
 
       function nextIndex() {
-        // start from the current time slot, so everyone sees the same word at the same time
         return Math.floor(Date.now() / FIVE_MINUTES) % words.length;
       }
 
@@ -108,8 +122,8 @@
       }
 
       render();
-      // check every second so the change happens close to the 5-minute boundary
       setInterval(render, 1000);
+      window.addEventListener('resize', fitWordToLine);
     })();
   </script>
 </body>
